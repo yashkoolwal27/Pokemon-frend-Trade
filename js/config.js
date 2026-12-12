@@ -11,8 +11,8 @@
 
   PokeSwap.CONFIG = {
     APP_NAME: 'PokéSwap GO',
-    SUPABASE_URL: '',
-    SUPABASE_ANON_KEY: '',
+    SUPABASE_URL: 'https://phsjrdslnlfkpiuepyqs.supabase.co',
+    SUPABASE_ANON_KEY: 'sb_publishable_i0zpRtLUGjRSiPIkPZKekg_y8RGBGh_',
     PAGE_SIZE: 60,
     USERNAME_REGEX: /^[a-zA-Z0-9_]{3,20}$/,
     FRIEND_CODE_REGEX: /^\d{12}$/,

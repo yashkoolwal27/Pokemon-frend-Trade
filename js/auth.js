@@ -44,7 +44,16 @@
   function openSignInModal() {
     const notice = document.getElementById('auth-supabase-notice');
     if (notice) {
-      notice.classList.toggle('hidden', Store.getMode() === 'supabase');
+      const isFile = global.location && global.location.protocol === 'file:';
+      if (!Store.hasSupabaseClient()) {
+        notice.classList.remove('hidden');
+      } else if (isFile) {
+        notice.innerHTML =
+          '<strong>Local File Notice:</strong> Google OAuth requires <code>http://localhost:8080</code> (run <code>start_local_server.ps1</code>) or your HTTPS URL. You can also test everything offline in Demo Mode below!';
+        notice.classList.remove('hidden');
+      } else {
+        notice.classList.add('hidden');
+      }
     }
     setModalVisible('auth-modal', true);
   }
@@ -292,6 +301,14 @@
 
   async function init() {
     bindEvents();
+    Store.subscribeAuthState(function (newSession) {
+      currentSession = newSession;
+      closeSignInModal();
+      notify();
+      if (currentSession && !currentSession.profile) {
+        openProfileModal(true);
+      }
+    });
     currentSession = await Store.init();
     notify();
     if (currentSession && !currentSession.profile) {

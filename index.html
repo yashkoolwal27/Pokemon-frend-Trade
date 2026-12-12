@@ -26,13 +26,13 @@
           Most Wanted
         </button>
         <button type="button" class="nav-tab" data-tab="lists">
-          My Trade Lists <span class="soon-pill">Part 3</span>
+          My Trade Lists <span id="nav-lists-badge" class="nav-count-pill hidden">0</span>
         </button>
         <button type="button" class="nav-tab" data-tab="matches">
-          Find Matches <span class="soon-pill">Part 4</span>
+          Find Matches <span id="nav-matches-badge" class="nav-count-pill hidden">0</span>
         </button>
         <button type="button" class="nav-tab" data-tab="chat">
-          Trade Chat <span class="soon-pill">Part 5</span>
+          Trade Chat <span id="nav-chat-badge" class="nav-count-pill hidden">0</span>
         </button>
       </nav>
 
@@ -54,7 +54,13 @@
           match automatically with traders who want what you have.
         </p>
         <div class="hero-actions">
-          <button type="button" class="btn btn-primary" id="hero-signin-btn">
+          <button type="button" class="btn btn-google" id="hero-signin-btn">
+            <svg class="google-svg" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+              <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.24 0-5.99-2.19-6.97-5.14H1.01v3.14C3.05 21.22 7.21 24 12 24z"/>
+              <path fill="#FBBC05" d="M5.03 14.03A7.22 7.22 0 0 1 4.64 12c0-.7.14-1.38.39-2.03V6.83H1.01A11.96 11.96 0 0 0 0 12c0 1.94.46 3.77 1.01 5.17l4.02-3.14z"/>
+              <path fill="#EA4335" d="M12 4.75c1.79 0 3.41.62 4.68 1.83l3.51-3.51C18.07 1.09 15.29 0 12 0 7.21 0 3.05 2.78 1.01 6.83l4.02 3.14c.98-2.95 3.73-5.22 6.97-5.22z"/>
+            </svg>
             Continue with Google
           </button>
           <button type="button" class="btn btn-secondary" id="hero-demo-btn">
@@ -195,42 +201,190 @@
       </div>
     </section>
 
-    <!-- VIEW 3: My Trade Lists (Part 3 Preview) -->
+    <!-- VIEW 3: My Trade Lists (Part 3) -->
     <section id="view-lists" class="view-panel hidden">
-      <div class="part-preview-card">
+      <div id="lists-auth-gate" class="part-preview-card hidden">
         <img src="badges_and_filters/w_shiny.png" alt="" class="preview-icon">
-        <h2>My Trade Lists — Coming in Part 3</h2>
-        <p>
-          Here you will manage your <strong>Wanted Pokémon</strong> and <strong>Pokémon I Can Offer</strong> lists,
-          with optional Registered/Unregistered, Lucky, and short trade notes.
-        </p>
-        <button type="button" class="btn btn-primary" data-goto-tab="catalog">Back to Catalog</button>
+        <h2>Build Your Wanted &amp; Can Offer Lists</h2>
+        <p id="lists-gate-text">Sign in with Google or Demo Mode to create your Wanted and Can Offer trade lists.</p>
+        <button type="button" id="lists-gate-btn" class="btn btn-primary">Sign In / Try Demo Mode</button>
+      </div>
+
+      <div id="lists-workspace" class="lists-workspace">
+        <div class="lists-top-card">
+          <div class="lists-top-head">
+            <div>
+              <span class="hero-eyebrow">Your Trade Inventory</span>
+              <h2>Wanted &amp; Can Offer Lists</h2>
+            </div>
+            <div class="lists-summary-pills">
+              <div class="lb-stat-pill">
+                <span>Wanted</span>
+                <strong id="lists-want-count">0</strong>
+              </div>
+              <div class="lb-stat-pill">
+                <span>Can Offer</span>
+                <strong id="lists-offer-count">0</strong>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="lists-load-sample-btn">
+                Load Sample Lists
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" data-goto-tab="catalog">
+                + Browse Full Catalog
+              </button>
+            </div>
+          </div>
+
+          <div class="quick-add-wrap">
+            <div class="search-box">
+              <input
+                type="text"
+                id="lists-quick-search"
+                placeholder="Quick add Pokémon by name or # (e.g. Rayquaza, Shiny Mewtwo, Gigantamax Charizard)..."
+                autocomplete="off"
+              >
+              <button type="button" id="lists-quick-clear" class="search-clear" title="Clear search">&times;</button>
+            </div>
+            <div id="lists-quick-results" class="quick-add-results hidden"></div>
+          </div>
+        </div>
+
+        <div class="lists-columns">
+          <div class="list-column">
+            <div class="list-col-header list-col-want">
+              <div class="list-col-title">
+                <h3>Wanted Pokémon</h3>
+                <span id="col-want-count" class="col-count">0</span>
+              </div>
+              <button type="button" class="btn btn-ghost btn-xs" data-clear-list="want">Clear</button>
+            </div>
+            <div id="want-list-items" class="list-items-stack"></div>
+          </div>
+
+          <div class="list-column">
+            <div class="list-col-header list-col-offer">
+              <div class="list-col-title">
+                <h3>Pokémon I Can Offer</h3>
+                <span id="col-offer-count" class="col-count">0</span>
+              </div>
+              <button type="button" class="btn btn-ghost btn-xs" data-clear-list="offer">Clear</button>
+            </div>
+            <div id="offer-list-items" class="list-items-stack"></div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- VIEW 3: Find Matches (Part 4 Preview) -->
+    <!-- VIEW 4: Find Matches (Part 4) -->
     <section id="view-matches" class="view-panel hidden">
-      <div class="part-preview-card">
+      <div id="matches-auth-gate" class="part-preview-card hidden">
         <img src="badges_and_filters/w_legendary.png" alt="" class="preview-icon">
-        <h2>Smart Matching Engine — Coming in Part 4</h2>
-        <p>
-          Here the matching engine will compare your Wanted &amp; Offer lists against other trainers,
-          with your choice of <strong>Mutual Swaps Only</strong> or <strong>Include 1-Way Matches</strong>.
+        <h2>Smart Matching Engine</h2>
+        <p id="matches-gate-text">
+          Sign in with Google or Demo Mode and add Wanted &amp; Offer Pokémon to find matching trainers.
         </p>
-        <button type="button" class="btn btn-primary" data-goto-tab="catalog">Back to Catalog</button>
+        <button type="button" id="matches-gate-btn" class="btn btn-primary">Sign In / Try Demo Mode</button>
+      </div>
+
+      <div id="matches-workspace" class="matches-workspace">
+        <div class="matches-control-card">
+          <div class="matches-control-top">
+            <div>
+              <span class="hero-eyebrow">Player-Controlled Matching Engine</span>
+              <h2>Find Trade Partners</h2>
+            </div>
+            <div id="matches-summary-pills" class="lists-summary-pills"></div>
+          </div>
+
+          <div class="matches-mode-row">
+            <div id="match-mode-toggle" class="segmented-toggle" role="group" aria-label="Match mode">
+              <button type="button" class="active" data-match-mode="mutual_only">
+                Mutual Swaps Only (2-Way)
+              </button>
+              <button type="button" data-match-mode="include_oneway">
+                Include 1-Way Matches
+              </button>
+            </div>
+            <span class="mode-explain">
+              You decide: strict 2-way swaps or also view 1-way offers to negotiate.
+            </span>
+          </div>
+
+          <div class="matches-filter-grid">
+            <input type="text" id="match-pokemon-filter" placeholder="Filter by Pokémon name..." autocomplete="off">
+            <input type="text" id="match-region-filter" placeholder="Filter by City / Region..." autocomplete="off">
+            <select id="match-style-filter">
+              <option value="all">Any Trade Style</option>
+              <option value="flexible">Flexible (Local or Event)</option>
+              <option value="local_only">Local In-Person Only</option>
+              <option value="remote_event">Remote / Special Event</option>
+            </select>
+            <label class="checkbox-pill">
+              <input type="checkbox" id="match-lucky-filter">
+              <span>Lucky Only</span>
+            </label>
+            <button type="button" id="match-reset-filters" class="btn btn-ghost btn-sm">Reset</button>
+          </div>
+        </div>
+
+        <div id="matches-results" class="matches-results"></div>
       </div>
     </section>
 
-    <!-- VIEW 4: Trade Chat (Part 5 Preview) -->
+    <!-- VIEW 5: Real-Time Trade Chat (Part 5) -->
     <section id="view-chat" class="view-panel hidden">
-      <div class="part-preview-card">
+      <div id="chat-auth-gate" class="part-preview-card hidden">
         <img src="badges_and_filters/w_event.png" alt="" class="preview-icon">
-        <h2>Real-Time Trade Chat — Coming in Part 5</h2>
-        <p>
-          Here matched trainers will chat 1-on-1, send structured <strong>Swap Proposals</strong>,
-          and share Friend Codes privately when ready to trade.
-        </p>
-        <button type="button" class="btn btn-primary" data-goto-tab="catalog">Back to Catalog</button>
+        <h2>Real-Time Trade Chat</h2>
+        <p id="chat-gate-text">Sign in with Google or Demo Mode to message matched trainers.</p>
+        <button type="button" id="chat-gate-btn" class="btn btn-primary">Sign In / Try Demo Mode</button>
+      </div>
+
+      <div id="chat-workspace" class="chat-workspace">
+        <aside class="chat-inbox">
+          <div class="chat-inbox-head">
+            <h3>Trade Conversations</h3>
+          </div>
+          <div id="chat-inbox-list" class="chat-inbox-list"></div>
+        </aside>
+
+        <div class="chat-main">
+          <div id="chat-pane-empty" class="chat-pane-empty">
+            <img src="badges_and_filters/w_event.png" alt="" class="preview-icon">
+            <h3>Select a conversation</h3>
+            <p>Or open <strong>Find Matches</strong> and click <strong>Open Trade Chat</strong> on any trainer.</p>
+          </div>
+
+          <div id="chat-pane-active" class="chat-pane-active hidden">
+            <div class="chat-active-head">
+              <div class="chat-partner-wrap">
+                <img id="chat-partner-icon" src="site_and_css_icons/ball_ico.png" alt="" class="match-team-icon">
+                <div>
+                  <strong id="chat-partner-name">@trainer</strong>
+                  <div id="chat-partner-meta" class="match-trainer-meta"></div>
+                </div>
+              </div>
+              <div class="chat-head-actions">
+                <button type="button" id="chat-propose-btn" class="btn btn-secondary btn-sm">Propose Swap</button>
+                <button type="button" id="chat-share-fc-btn" class="btn btn-ghost btn-sm">Share Friend Code</button>
+                <button type="button" id="chat-block-btn" class="btn btn-danger-ghost btn-xs">Block</button>
+              </div>
+            </div>
+
+            <div id="chat-messages-feed" class="chat-messages-feed"></div>
+
+            <form id="chat-send-form" class="chat-composer">
+              <input
+                type="text"
+                id="chat-message-input"
+                placeholder="Write a message about location, friendship level, or trade timing..."
+                maxlength="1000"
+                autocomplete="off"
+              >
+              <button type="submit" class="btn btn-primary btn-sm">Send</button>
+            </form>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -248,7 +402,12 @@
 
       <div class="modal-body">
         <button type="button" id="btn-google-signin" class="btn btn-google btn-block">
-          <span class="google-g">G</span>
+          <svg class="google-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+            <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.24 0-5.99-2.19-6.97-5.14H1.01v3.14C3.05 21.22 7.21 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.03 14.03A7.22 7.22 0 0 1 4.64 12c0-.7.14-1.38.39-2.03V6.83H1.01A11.96 11.96 0 0 0 0 12c0 1.94.46 3.77 1.01 5.17l4.02-3.14z"/>
+            <path fill="#EA4335" d="M12 4.75c1.79 0 3.41.62 4.68 1.83l3.51-3.51C18.07 1.09 15.29 0 12 0 7.21 0 3.05 2.78 1.01 6.83l4.02 3.14c.98-2.95 3.73-5.22 6.97-5.22z"/>
+          </svg>
           Continue with Google
         </button>
 
@@ -376,15 +535,88 @@
     </div>
   </div>
 
+  <!-- MODAL 3: Optional PoGO Listing Details -->
+  <div id="listing-meta-modal" class="modal-backdrop hidden" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="meta-modal-head">
+          <img id="meta-modal-img" src="site_and_css_icons/ball_ico.png" alt="" class="meta-modal-thumb">
+          <div>
+            <h2 id="meta-modal-name">Pokémon</h2>
+            <p id="meta-modal-sub">Optional Trade Details</p>
+          </div>
+        </div>
+        <button type="button" id="meta-modal-close" class="modal-close" aria-label="Close">&times;</button>
+      </div>
+
+      <form id="listing-meta-form" class="modal-body form-stack">
+        <div class="form-group">
+          <label for="meta-registered">Pokédex Registration (Optional)</label>
+          <select id="meta-registered">
+            <option value="">Unspecified</option>
+            <option value="true">Registered in Pokédex (Lower Stardust)</option>
+            <option value="false">Unregistered (Special Trade / Higher Stardust)</option>
+          </select>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="meta-lucky">
+          <span>Lucky Trade / 2016–2019 Guaranteed Lucky</span>
+        </label>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="meta-legacy">
+          <span>Has / Wants Legacy or Elite TM Move</span>
+        </label>
+
+        <div class="form-group">
+          <label for="meta-note">Short Trade Note (Optional, max 120 chars)</label>
+          <input type="text" id="meta-note" maxlength="120" placeholder="e.g. Have 3 spares, open to mirror swap">
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Save Trade Details</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: Propose Swap -->
+  <div id="proposal-modal" class="modal-backdrop hidden" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2>Propose a Specific Swap</h2>
+          <p>Choose which Pokémon you offer and which one you are requesting.</p>
+        </div>
+        <button type="button" id="proposal-modal-close" class="modal-close" aria-label="Close">&times;</button>
+      </div>
+      <form id="proposal-form" class="modal-body form-stack">
+        <div class="form-group">
+          <label for="proposal-give-select">Pokémon You Offer</label>
+          <select id="proposal-give-select"></select>
+        </div>
+        <div class="form-group">
+          <label for="proposal-get-select">Pokémon You Request</label>
+          <select id="proposal-get-select"></select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Send Swap Proposal</button>
+      </form>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <!-- Scripts (works via both file:// and HTTP/HTTPS) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="data/variants.js"></script>
   <script src="js/config.js"></script>
   <script src="js/catalog.js"></script>
   <script src="js/store.js"></script>
   <script src="js/leaderboard.js"></script>
   <script src="js/auth.js"></script>
+  <script src="js/lists.js"></script>
+  <script src="js/matcher.js"></script>
+  <script src="js/matches_ui.js"></script>
+  <script src="js/chat.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

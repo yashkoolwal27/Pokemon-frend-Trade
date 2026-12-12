@@ -7,8 +7,13 @@
   const PokeSwap = (global.PokeSwap = global.PokeSwap || {});
   const CONFIG = PokeSwap.CONFIG;
   const Catalog = PokeSwap.Catalog;
+  const Store = PokeSwap.Store;
   const Auth = PokeSwap.Auth;
   const Leaderboard = PokeSwap.Leaderboard;
+  const Lists = PokeSwap.Lists;
+  const Matcher = PokeSwap.Matcher;
+  const MatchesUI = PokeSwap.MatchesUI;
+  const Chat = PokeSwap.Chat;
 
   const state = {
     activeTab: 'catalog',
@@ -108,6 +113,10 @@
   function buildCardHtml(item) {
     const meta = CONFIG.VARIANT_META[item.v] || CONFIG.VARIANT_META.normal;
     const imgInfo = Catalog.getCardImageInfo(item);
+    const session = Auth.getSession();
+    const uid = session && session.user ? session.user.id : null;
+    const inWant = uid ? Store.hasListing(uid, 'want', item.k) : false;
+    const inOffer = uid ? Store.hasListing(uid, 'offer', item.k) : false;
     const fallbackOverlay = imgInfo.isFallback
       ? '<img class="fallback-shiny-badge" src="badges_and_filters/shiny.png" alt="Shiny" title="Shiny sprite fallback">'
       : '';
@@ -144,15 +153,39 @@
       escapeHtml(item.n) +
       '</h3>' +
       '<div class="poke-card-actions">' +
-      '<button type="button" class="btn-want" data-action="want" data-key="' +
+      '<button type="button" class="btn-want' +
+      (inWant ? ' is-added' : '') +
+      '" data-action="want" data-key="' +
       escapeHtml(item.k) +
-      '">+ Want</button>' +
-      '<button type="button" class="btn-offer" data-action="offer" data-key="' +
+      '">' +
+      (inWant ? '&#10003; Wanted' : '+ Want') +
+      '</button>' +
+      '<button type="button" class="btn-offer' +
+      (inOffer ? ' is-added' : '') +
+      '" data-action="offer" data-key="' +
       escapeHtml(item.k) +
-      '">+ Offer</button>' +
+      '">' +
+      (inOffer ? '&#10003; Offering' : '+ Offer') +
+      '</button>' +
       '</div>' +
       '</article>'
     );
+  }
+
+  function syncTradeButtonStates() {
+    const session = Auth.getSession();
+    const uid = session && session.user ? session.user.id : null;
+    document.querySelectorAll('#catalog-grid button[data-action], #leaderboard-list button[data-action]').forEach(function (btn) {
+      const action = btn.getAttribute('data-action');
+      const key = btn.getAttribute('data-key');
+      const active = uid ? Store.hasListing(uid, action, key) : false;
+      btn.classList.toggle('is-added', active);
+      if (action === 'want') {
+        btn.innerHTML = active ? '&#10003; Wanted' : '+ Want';
+      } else {
+        btn.innerHTML = active ? '&#10003; Offering' : '+ Offer';
+      }
+    });
   }
 
   function updateCatalogStatus() {
@@ -344,8 +377,16 @@
     }
     if (tabId === 'leaderboard') {
       renderLeaderboard();
+    } else if (tabId === 'lists' && Lists) {
+      Lists.render();
+    } else if (tabId === 'matches' && MatchesUI) {
+      MatchesUI.render();
+    } else if (tabId === 'chat' && Chat) {
+      Chat.render();
     }
   }
+
+  PokeSwap.SwitchTab = switchTab;
 
   async function renderLeaderboard() {
     const listEl = document.getElementById('leaderboard-list');
@@ -393,6 +434,9 @@
       return Math.max(m, r.wants);
     }, 1);
 
+    const session = Auth.getSession();
+    const uid = session && session.user ? session.user.id : null;
+
     listEl.innerHTML = rows
       .map(function (entry, index) {
         const rank = index + 1;
@@ -401,6 +445,8 @@
         const imgInfo = Catalog.getCardImageInfo(item);
         const rankClass = rank <= 3 ? ' rank-' + rank : '';
         const pct = Math.max(8, Math.round((entry.wants / maxWants) * 100));
+        const inWant = uid ? Store.hasListing(uid, 'want', item.k) : false;
+        const inOffer = uid ? Store.hasListing(uid, 'offer', item.k) : false;
         const iconHtml = meta.icon
           ? '<img class="badge-icon" src="' + escapeHtml(meta.icon) + '" alt="" loading="lazy">'
           : '';
@@ -451,12 +497,20 @@
           '</div>' +
           '</div>' +
           '<div class="lb-actions">' +
-          '<button type="button" class="btn-want" data-action="want" data-key="' +
+          '<button type="button" class="btn-want' +
+          (inWant ? ' is-added' : '') +
+          '" data-action="want" data-key="' +
           escapeHtml(item.k) +
-          '">+ Want</button>' +
-          '<button type="button" class="btn-offer" data-action="offer" data-key="' +
+          '">' +
+          (inWant ? '&#10003; Wanted' : '+ Want') +
+          '</button>' +
+          '<button type="button" class="btn-offer' +
+          (inOffer ? ' is-added' : '') +
+          '" data-action="offer" data-key="' +
           escapeHtml(item.k) +
-          '">+ Offer</button>' +
+          '">' +
+          (inOffer ? '&#10003; Offering' : '+ Offer') +
+          '</button>' +
           '</div>' +
           '</article>'
         );
@@ -465,23 +519,9 @@
   }
 
   function handleQuickTradeAction(action, key) {
-    const item = Catalog.getByKey(key);
-    const session = Auth.getSession();
-
-    if (!session) {
-      showToast('Sign in or start Demo Mode to add Pokémon to your trade lists.', 'info');
-      Auth.openSignInModal();
-      return;
+    if (Lists) {
+      Lists.handleToggle(action, key);
     }
-    if (!session.profile) {
-      showToast('Create your unique trade username first!', 'info');
-      Auth.openProfileModal(true);
-      return;
-    }
-
-    const label = item ? item.n + ' (' + item.v.replace(/_/g, ' ') + ')' : key;
-    const listLabel = action === 'want' ? 'Wanted' : 'Can Offer';
-    showToast('Ready for Part 3: "' + label + '" → ' + listLabel + ' list!', 'info');
   }
 
   function bindGlobalEvents() {
@@ -679,6 +719,24 @@
         renderLeaderboard();
       });
     }
+
+    const loadSampleBtn = document.getElementById('lists-load-sample-btn');
+    if (loadSampleBtn) {
+      loadSampleBtn.addEventListener('click', async function () {
+        const session = Auth.getSession();
+        if (!session || !Matcher) return;
+        await Matcher.seedSampleUserLists(session);
+        showToast('Sample Wanted & Offer Pokémon added!', 'success');
+        if (Lists) Lists.render();
+        handleListsChanged();
+      });
+    }
+  }
+
+  function handleListsChanged() {
+    syncTradeButtonStates();
+    renderLeaderboard();
+    if (MatchesUI) MatchesUI.render();
   }
 
   document.addEventListener('DOMContentLoaded', async function () {
@@ -688,7 +746,42 @@
     renderLeaderboard();
     bindGlobalEvents();
 
-    Auth.onChange(renderAuthHeaderAndBanner);
+    if (Lists) {
+      Lists.init(handleListsChanged);
+    }
+
+    if (MatchesUI) {
+      MatchesUI.init({
+        onOpenChat: function (partnerId, partnerName) {
+          if (Chat) Chat.openConversationWith(partnerId, partnerName);
+        },
+        onSeeded: function () {
+          if (Lists) Lists.render();
+          handleListsChanged();
+        }
+      });
+    }
+
+    if (Chat) {
+      Chat.init({
+        onListsUpdated: handleListsChanged
+      });
+    }
+
+    Auth.onChange(async function (session) {
+      await Store.loadUserListings(session);
+      renderAuthHeaderAndBanner(session);
+      if (Lists) Lists.render();
+      if (MatchesUI) {
+        MatchesUI.resetModeFromProfile();
+        MatchesUI.render();
+      }
+      if (Chat) {
+        await Chat.render();
+      }
+      syncTradeButtonStates();
+      renderLeaderboard();
+    });
     await Auth.init();
   });
 })(window);
