@@ -6,6 +6,7 @@
 
   const PokeSwap = (global.PokeSwap = global.PokeSwap || {});
   const Store = PokeSwap.Store;
+  const Locations = PokeSwap.Locations;
 
   let currentSession = null;
   let checkTimer = null;
@@ -99,10 +100,17 @@
       errorEl.classList.add('hidden');
     }
 
+    const parsedLoc = Locations ? Locations.parseLocation(profile.region_city) : { country: '', state: '' };
+    populateCountryDropdown(parsedLoc.country);
+    populateStateDropdown(parsedLoc.country, parsedLoc.state);
+
+    let mappedStyle = profile.trade_style || 'cannot_fly';
+    if (mappedStyle === 'local_only') mappedStyle = 'cannot_fly';
+    else if (mappedStyle === 'remote_event') mappedStyle = 'can_fly';
+
     document.getElementById('input-username').value = profile.username || '';
     document.getElementById('input-team').value = profile.team || 'none';
-    document.getElementById('input-region').value = profile.region_city || '';
-    document.getElementById('input-trade-style').value = profile.trade_style || 'flexible';
+    document.getElementById('input-trade-style').value = mappedStyle;
     document.getElementById('input-match-mode').value = profile.default_match_mode || 'mutual_only';
     document.getElementById('input-pogo-ign').value = priv.pogo_ign || '';
     document.getElementById('input-friend-code').value = priv.friend_code
@@ -120,6 +128,45 @@
       return;
     }
     setModalVisible('profile-modal', false);
+  }
+
+  function populateCountryDropdown(selectedCountry) {
+    const countryEl = document.getElementById('input-country');
+    if (!countryEl || !Locations) return;
+    const countries = Locations.getCountries();
+    countryEl.innerHTML =
+      '<option value="">Global / Prefer Not to Say</option>' +
+      countries
+        .map(function (c) {
+          return '<option value="' + c.replace(/"/g, '&quot;') + '">' + c + '</option>';
+        })
+        .join('');
+    countryEl.value = selectedCountry || '';
+  }
+
+  function populateStateDropdown(country, selectedState) {
+    const stateEl = document.getElementById('input-state');
+    if (!stateEl || !Locations) return;
+    if (!country) {
+      stateEl.innerHTML = '<option value="">Select Country first</option>';
+      stateEl.disabled = true;
+      return;
+    }
+    const states = Locations.getStates(country);
+    stateEl.disabled = false;
+    if (states.length === 0) {
+      stateEl.innerHTML = '<option value="">All Regions / Any City</option>';
+      stateEl.value = '';
+      return;
+    }
+    stateEl.innerHTML =
+      '<option value="">All States / Regions</option>' +
+      states
+        .map(function (s) {
+          return '<option value="' + s.replace(/"/g, '&quot;') + '">' + s + '</option>';
+        })
+        .join('');
+    stateEl.value = selectedState && states.indexOf(selectedState) !== -1 ? selectedState : '';
   }
 
   function updateTeamPreview(teamKey) {
@@ -208,10 +255,14 @@
       errorEl.classList.add('hidden');
     }
 
+    const countryVal = document.getElementById('input-country').value;
+    const stateVal = document.getElementById('input-state').value;
+    const regionStr = Locations ? Locations.formatLocation(countryVal, stateVal) : countryVal;
+
     const profileInput = {
       username: document.getElementById('input-username').value,
       team: document.getElementById('input-team').value,
-      region_city: document.getElementById('input-region').value,
+      region_city: regionStr,
       trade_style: document.getElementById('input-trade-style').value,
       default_match_mode: document.getElementById('input-match-mode').value
     };
@@ -287,6 +338,13 @@
     if (teamSelect) {
       teamSelect.addEventListener('change', function () {
         updateTeamPreview(teamSelect.value);
+      });
+    }
+
+    const countrySelect = document.getElementById('input-country');
+    if (countrySelect) {
+      countrySelect.addEventListener('change', function () {
+        populateStateDropdown(countrySelect.value, '');
       });
     }
 

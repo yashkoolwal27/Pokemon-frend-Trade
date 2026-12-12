@@ -285,12 +285,12 @@
 
           <div class="matches-filter-grid">
             <input type="text" id="match-pokemon-filter" placeholder="Filter by Pokémon name..." autocomplete="off">
-            <input type="text" id="match-region-filter" placeholder="Filter by City / Region..." autocomplete="off">
+            <input type="text" id="match-region-filter" placeholder="Filter by Country or State..." autocomplete="off">
             <select id="match-style-filter">
-              <option value="all">Any Trade Style</option>
-              <option value="flexible">Flexible (Local or Event)</option>
-              <option value="local_only">Local In-Person Only</option>
-              <option value="remote_event">Remote / Special Event</option>
+              <option value="all">Any (Can Fly &amp; Local)</option>
+              <option value="can_fly">Can Fly</option>
+              <option value="cannot_fly">Cannot Fly (Local Only)</option>
+              <option value="flexible">Flexible</option>
             </select>
             <label class="checkbox-pill">
               <input type="checkbox" id="match-lucky-filter">
@@ -461,26 +461,37 @@
 
         <div class="form-grid">
           <div class="form-group">
-            <label for="input-region">City / Region (Optional)</label>
-            <input type="text" id="input-region" placeholder="Leave blank for Global, or e.g. Mumbai, IN" maxlength="60">
+            <label for="input-country">Country (Optional)</label>
+            <select id="input-country">
+              <option value="">Global / Prefer Not to Say</option>
+            </select>
           </div>
 
           <div class="form-group">
-            <label for="input-trade-style">Preferred Trade Style</label>
-            <select id="input-trade-style">
-              <option value="flexible">Flexible (Local or Event)</option>
-              <option value="local_only">Local In-Person Only</option>
-              <option value="remote_event">Remote / Special Event</option>
+            <label for="input-state">State / Region (Optional)</label>
+            <select id="input-state" disabled>
+              <option value="">Select Country first</option>
             </select>
           </div>
         </div>
 
-        <div class="form-group">
-          <label for="input-match-mode">Your Default Match Engine Mode</label>
-          <select id="input-match-mode">
-            <option value="mutual_only">Strict Mutual Swaps Only (2-Way: both want &amp; offer)</option>
-            <option value="include_oneway">Include 1-Way Matches (open to negotiation)</option>
-          </select>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="input-trade-style">Can You Fly? (Trade Travel)</label>
+            <select id="input-trade-style">
+              <option value="cannot_fly">Cannot Fly (Local In-Person Only)</option>
+              <option value="can_fly">Can Fly (Can Travel to You)</option>
+              <option value="flexible">Flexible (Local or Event)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="input-match-mode">Default Match Engine Mode</label>
+            <select id="input-match-mode">
+              <option value="mutual_only">Strict Mutual Swaps Only (2-Way)</option>
+              <option value="include_oneway">Include 1-Way Matches</option>
+            </select>
+          </div>
         </div>
 
         <div class="private-box">
@@ -609,6 +620,7 @@
   <!-- Scripts (works via both file:// and HTTP/HTTPS) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="src/data/variants.js"></script>
+  <script src="src/data/locations.js"></script>
   <script src="src/js/config.js"></script>
   <script src="src/js/catalog.js"></script>
   <script src="src/js/store.js"></script>

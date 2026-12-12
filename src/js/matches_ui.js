@@ -119,6 +119,13 @@
     const t = match.trainer;
     const teamMeta = CONFIG.TEAMS[t.team || 'none'] || CONFIG.TEAMS.none;
     const styleLabel = CONFIG.TRADE_STYLES[t.trade_style] || 'Flexible';
+    const isFlyer = t.trade_style === 'can_fly' || t.trade_style === 'remote_event';
+    const isNonFlyer = t.trade_style === 'cannot_fly' || t.trade_style === 'local_only';
+    const flyBadgeHtml = isFlyer
+      ? '<span class="fly-pill fly-pill-yes">Can Fly</span>'
+      : isNonFlyer
+      ? '<span class="fly-pill fly-pill-no">Cannot Fly</span>'
+      : '<span class="fly-pill fly-pill-flex">Flexible</span>';
 
     let tierBadgeClass = 'tier-mutual';
     let tierLabel = '&#9733; 2-Way Mutual Swap';
@@ -144,6 +151,7 @@
       '<strong>@' +
       escapeHtml(t.username) +
       '</strong>' +
+      flyBadgeHtml +
       (match.sameRegion ? '<span class="same-region-pill">Same Area</span>' : '') +
       '</div>' +
       '<div class="match-trainer-meta">' +

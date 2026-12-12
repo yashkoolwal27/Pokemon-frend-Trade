@@ -34,8 +34,8 @@
       id: 'demo_trainer_kanto_ace',
       username: 'kanto_ace',
       team: 'valor',
-      region_city: 'Mumbai, IN',
-      trade_style: 'flexible',
+      region_city: 'Maharashtra, India',
+      trade_style: 'can_fly',
       last_active_label: '2h ago',
       recency_bonus: 25,
       offers: [
@@ -58,8 +58,8 @@
       id: 'demo_trainer_mystic_priya',
       username: 'mystic_priya',
       team: 'mystic',
-      region_city: 'Delhi, IN',
-      trade_style: 'local_only',
+      region_city: 'Delhi, India',
+      trade_style: 'cannot_fly',
       last_active_label: '15m ago',
       recency_bonus: 45,
       offers: [
@@ -82,8 +82,8 @@
       id: 'demo_trainer_valor_kenji',
       username: 'valor_kenji',
       team: 'valor',
-      region_city: 'Tokyo, JP',
-      trade_style: 'remote_event',
+      region_city: 'Tokyo, Japan',
+      trade_style: 'can_fly',
       last_active_label: '1h ago',
       recency_bonus: 35,
       offers: [
@@ -105,7 +105,7 @@
       id: 'demo_trainer_instinct_leo',
       username: 'instinct_leo',
       team: 'instinct',
-      region_city: 'London, UK',
+      region_city: 'England - London, United Kingdom',
       trade_style: 'flexible',
       last_active_label: '4h ago',
       recency_bonus: 18,
@@ -128,8 +128,8 @@
       id: 'demo_trainer_shiny_hunter_dev',
       username: 'shiny_hunter_dev',
       team: 'mystic',
-      region_city: 'Bengaluru, IN',
-      trade_style: 'flexible',
+      region_city: 'Karnataka, India',
+      trade_style: 'can_fly',
       last_active_label: '30m ago',
       recency_bonus: 40,
       offers: [
@@ -151,8 +151,8 @@
       id: 'demo_trainer_gmax_maya',
       username: 'gmax_maya',
       team: 'valor',
-      region_city: 'Mumbai, IN',
-      trade_style: 'local_only',
+      region_city: 'Maharashtra, India',
+      trade_style: 'cannot_fly',
       last_active_label: '5m ago',
       recency_bonus: 50,
       offers: [
@@ -174,8 +174,8 @@
       id: 'demo_trainer_johto_sam',
       username: 'johto_sam',
       team: 'instinct',
-      region_city: 'New York, US',
-      trade_style: 'remote_event',
+      region_city: 'New York, United States',
+      trade_style: 'can_fly',
       last_active_label: '6h ago',
       recency_bonus: 12,
       offers: [
@@ -197,7 +197,7 @@
       id: 'demo_trainer_hoenn_tara',
       username: 'hoenn_tara',
       team: 'mystic',
-      region_city: 'Singapore, SG',
+      region_city: 'Central Region, Singapore',
       trade_style: 'flexible',
       last_active_label: '1d ago',
       recency_bonus: 8,
@@ -294,8 +294,14 @@
         continue;
       }
 
-      if (tradeStyleFilter !== 'all' && trainer.trade_style !== tradeStyleFilter) {
-        continue;
+      if (tradeStyleFilter !== 'all') {
+        const normalizedStyle =
+          trainer.trade_style === 'local_only'
+            ? 'cannot_fly'
+            : trainer.trade_style === 'remote_event'
+            ? 'can_fly'
+            : trainer.trade_style;
+        if (normalizedStyle !== tradeStyleFilter) continue;
       }
 
       if (luckyOnly) {

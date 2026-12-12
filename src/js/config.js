@@ -33,9 +33,11 @@
       instinct: { label: 'Team Instinct', icon: 'assets/badges/instinct.png' }
     },
     TRADE_STYLES: {
+      can_fly: 'Can Fly (Can travel to you)',
+      cannot_fly: 'Cannot Fly (Local in-person only)',
       flexible: 'Flexible (Local or Event)',
-      local_only: 'Local In-Person Only',
-      remote_event: 'Remote / Special Event'
+      local_only: 'Cannot Fly (Local in-person only)',
+      remote_event: 'Can Fly / Event'
     },
     isSupabaseConfigured: function () {
       return Boolean(this.SUPABASE_URL && this.SUPABASE_ANON_KEY);

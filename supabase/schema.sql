@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   username text NOT NULL,
   team text NOT NULL DEFAULT 'none' CHECK (team IN ('none', 'mystic', 'valor', 'instinct')),
   region_city text NOT NULL DEFAULT '' CHECK (char_length(region_city) <= 60),
-  trade_style text NOT NULL DEFAULT 'flexible' CHECK (trade_style IN ('flexible', 'local_only', 'remote_event')),
+  trade_style text NOT NULL DEFAULT 'flexible' CHECK (trade_style IN ('can_fly', 'cannot_fly', 'flexible', 'local_only', 'remote_event')),
   default_match_mode text NOT NULL DEFAULT 'mutual_only' CHECK (default_match_mode IN ('mutual_only', 'include_oneway')),
   avatar_url text NOT NULL DEFAULT '',
   last_active_at timestamptz NOT NULL DEFAULT now(),
