@@ -1,0 +1,10 @@
+# OS / Editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Unused duplicate raw/pokedex sprite folders (~279 MB);
+# the app renders from all_pokemon_variants/composited_cards/
+all_pokemon_variants/composited_cards_pokedex/
+all_pokemon_variants/named_sprites/
+sprites/

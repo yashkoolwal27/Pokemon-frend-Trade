@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PokéSwap GO — Smart Pokémon GO Trading &amp; Matching</title>
+  <link rel="icon" type="image/png" href="site_and_css_icons/site_icon.png">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <img src="site_and_css_icons/logo.png" alt="PokéSwap GO" class="brand-logo" onerror="this.src='site_and_css_icons/ball_ico.png'">
+        <div class="brand-text">
+          <span class="brand-name">PokéSwap GO</span>
+          <span class="brand-tag">Smart Trade Matcher</span>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="Primary navigation">
+        <button type="button" class="nav-tab active" data-tab="catalog">
+          Catalog
+        </button>
+        <button type="button" class="nav-tab" data-tab="leaderboard">
+          Most Wanted
+        </button>
+        <button type="button" class="nav-tab" data-tab="lists">
+          My Trade Lists <span class="soon-pill">Part 3</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="matches">
+          Find Matches <span class="soon-pill">Part 4</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="chat">
+          Trade Chat <span class="soon-pill">Part 5</span>
+        </button>
+      </nav>
+
+      <div id="header-auth-area" class="header-auth">
+        <!-- Populated by app.js -->
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Guest Hero Banner (shown when signed out) -->
+    <section id="hero-guest" class="hero-card">
+      <div class="hero-copy">
+        <span class="hero-eyebrow">Pokémon GO Trade Engine</span>
+        <h1>Find the right trainer for every Pokémon trade.</h1>
+        <p>
+          Create a <strong>unique trade username</strong> (separate from your Pokémon GO IGN for privacy),
+          build your <strong>Wanted</strong> &amp; <strong>Can Offer</strong> lists from 4,222 variants, and
+          match automatically with traders who want what you have.
+        </p>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary" id="hero-signin-btn">
+            Continue with Google
+          </button>
+          <button type="button" class="btn btn-secondary" id="hero-demo-btn">
+            Try Demo Mode (Instant)
+          </button>
+        </div>
+      </div>
+      <div class="hero-steps">
+        <div class="step-item">
+          <span class="step-num">1</span>
+          <div>
+            <strong>Google Sign-In + Unique Handle</strong>
+            <p>Your site handle stays separate from your PoGO In-Game Name.</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <span class="step-num">2</span>
+          <div>
+            <strong>Wanted &amp; Can Offer Lists</strong>
+            <p>Pick Normal, Shiny, Purified, Dynamax, Gigantamax &amp; Costumes.</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <span class="step-num">3</span>
+          <div>
+            <strong>Match &amp; Real-Time Chat</strong>
+            <p>2-way mutual swaps or 1-way offers—you control the rules.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Signed-in Trainer Status Bar -->
+    <section id="trainer-status-bar" class="trainer-bar hidden">
+      <div class="trainer-bar-left">
+        <img id="bar-team-icon" src="site_and_css_icons/ball_ico.png" alt="" class="bar-team-icon">
+        <div>
+          <div class="bar-title-row">
+            <strong id="bar-username">@trainer</strong>
+            <span id="bar-privacy-pill" class="privacy-pill">Private PoGO Info</span>
+          </div>
+          <p id="bar-meta" class="bar-meta">Loading trainer profile...</p>
+        </div>
+      </div>
+      <div class="trainer-bar-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="bar-edit-profile-btn">
+          Edit Profile &amp; Privacy
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 1: Pokédex Variant Catalog (Part 1) -->
+    <section id="view-catalog" class="view-panel">
+      <div class="catalog-controls">
+        <div class="search-box">
+          <input
+            type="text"
+            id="catalog-search"
+            placeholder="Search Pokémon name or # (e.g. Charizard, 0025, Pikachu Visor, Gigantamax)..."
+            autocomplete="off"
+          >
+          <button type="button" id="catalog-search-clear" class="search-clear" title="Clear search">&times;</button>
+        </div>
+
+        <div id="filter-chips" class="filter-chips" role="group" aria-label="Variant type filters">
+          <!-- Populated by app.js -->
+        </div>
+      </div>
+
+      <div class="catalog-status-bar">
+        <span id="catalog-summary" class="catalog-summary">Loading catalog...</span>
+        <div class="sort-controls" role="group" aria-label="Sort catalog">
+          <label for="catalog-sort-by" class="sort-label">Sort:</label>
+          <select id="catalog-sort-by" class="sort-select">
+            <option value="pokedex">Pokédex #</option>
+            <option value="name">Name</option>
+          </select>
+          <button type="button" id="catalog-sort-dir" class="btn btn-secondary btn-sm sort-dir-btn" data-dir="asc" title="Toggle Ascending / Descending order">
+            &uarr; Ascending
+          </button>
+        </div>
+      </div>
+
+      <div id="catalog-grid" class="catalog-grid">
+        <!-- Populated by app.js -->
+      </div>
+
+      <div id="catalog-sentinel" class="catalog-sentinel">
+        <span id="catalog-end-text"></span>
+      </div>
+    </section>
+
+    <button type="button" id="scroll-top-btn" class="scroll-top-btn hidden" title="Back to top" aria-label="Back to top">&uarr; Top</button>
+
+    <!-- VIEW 2: Most Wanted Pokémon Leaderboard -->
+    <section id="view-leaderboard" class="view-panel hidden">
+      <div class="leaderboard-header-card">
+        <div>
+          <span class="hero-eyebrow">Live Demand Rankings</span>
+          <h2>Most Wanted Pokémon Leaderboard</h2>
+          <p id="leaderboard-subtitle" class="leaderboard-subtitle">
+            See which Pokémon variants the most players are asking for right now.
+          </p>
+        </div>
+        <div id="leaderboard-stats" class="leaderboard-stats">
+          <!-- Populated by app.js -->
+        </div>
+      </div>
+
+      <div class="catalog-controls">
+        <div class="leaderboard-toolbar">
+          <div class="search-box">
+            <input
+              type="text"
+              id="leaderboard-search"
+              placeholder="Filter leaderboard by Pokémon name or #..."
+              autocomplete="off"
+            >
+            <button type="button" id="leaderboard-search-clear" class="search-clear" title="Clear search">&times;</button>
+          </div>
+          <div class="sort-controls">
+            <label for="leaderboard-sort" class="sort-label">Rank by:</label>
+            <select id="leaderboard-sort" class="sort-select">
+              <option value="most_wanted">Most Wanted (&darr;)</option>
+              <option value="least_wanted">Least Wanted (&uarr;)</option>
+              <option value="highest_demand">Rarest / Highest Demand Ratio</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="leaderboard-filter-chips" class="filter-chips" role="group" aria-label="Leaderboard variant filters">
+          <!-- Populated by app.js -->
+        </div>
+      </div>
+
+      <div id="leaderboard-list" class="leaderboard-list">
+        <!-- Populated by app.js -->
+      </div>
+    </section>
+
+    <!-- VIEW 3: My Trade Lists (Part 3 Preview) -->
+    <section id="view-lists" class="view-panel hidden">
+      <div class="part-preview-card">
+        <img src="badges_and_filters/w_shiny.png" alt="" class="preview-icon">
+        <h2>My Trade Lists — Coming in Part 3</h2>
+        <p>
+          Here you will manage your <strong>Wanted Pokémon</strong> and <strong>Pokémon I Can Offer</strong> lists,
+          with optional Registered/Unregistered, Lucky, and short trade notes.
+        </p>
+        <button type="button" class="btn btn-primary" data-goto-tab="catalog">Back to Catalog</button>
+      </div>
+    </section>
+
+    <!-- VIEW 3: Find Matches (Part 4 Preview) -->
+    <section id="view-matches" class="view-panel hidden">
+      <div class="part-preview-card">
+        <img src="badges_and_filters/w_legendary.png" alt="" class="preview-icon">
+        <h2>Smart Matching Engine — Coming in Part 4</h2>
+        <p>
+          Here the matching engine will compare your Wanted &amp; Offer lists against other trainers,
+          with your choice of <strong>Mutual Swaps Only</strong> or <strong>Include 1-Way Matches</strong>.
+        </p>
+        <button type="button" class="btn btn-primary" data-goto-tab="catalog">Back to Catalog</button>
+      </div>
+    </section>
+
+    <!-- VIEW 4: Trade Chat (Part 5 Preview) -->
+    <section id="view-chat" class="view-panel hidden">
+      <div class="part-preview-card">
+        <img src="badges_and_filters/w_event.png" alt="" class="preview-icon">
+        <h2>Real-Time Trade Chat — Coming in Part 5</h2>
+        <p>
+          Here matched trainers will chat 1-on-1, send structured <strong>Swap Proposals</strong>,
+          and share Friend Codes privately when ready to trade.
+        </p>
+        <button type="button" class="btn btn-primary" data-goto-tab="catalog">Back to Catalog</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL 1: Sign-In (Google OAuth + Demo Mode) -->
+  <div id="auth-modal" class="modal-backdrop hidden" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2>Sign In to PokéSwap GO</h2>
+          <p>Use your Google account to save your unique trade handle and trade lists.</p>
+        </div>
+        <button type="button" id="auth-modal-close" class="modal-close" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <button type="button" id="btn-google-signin" class="btn btn-google btn-block">
+          <span class="google-g">G</span>
+          Continue with Google
+        </button>
+
+        <div id="auth-supabase-notice" class="info-callout hidden">
+          <strong>Demo Mode Active:</strong> Live Google OAuth connects in Part 6 after adding your Supabase URL &amp; Key in <code>js/config.js</code>. You can test the full onboarding &amp; profile flow right now below!
+        </div>
+
+        <div class="divider"><span>or test instantly offline</span></div>
+
+        <form id="demo-signin-form" class="form-stack">
+          <div class="form-group">
+            <label for="demo-email-input">Simulated Google Email</label>
+            <input type="email" id="demo-email-input" value="trainer.demo@gmail.com" required>
+          </div>
+          <div class="form-group">
+            <label for="demo-name-input">Simulated Google Name</label>
+            <input type="text" id="demo-name-input" value="Demo Google Trainer" required>
+          </div>
+          <button type="submit" class="btn btn-secondary btn-block">
+            Sign In with Demo Google Account
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Unique Username Onboarding & Trainer Profile -->
+  <div id="profile-modal" class="modal-backdrop hidden" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header">
+        <div>
+          <h2 id="profile-modal-title">Create Your Unique Trade Handle</h2>
+          <p id="profile-modal-subtitle">Pick a trade username DIFFERENT from your Pokémon GO In-Game Name.</p>
+        </div>
+        <button type="button" id="profile-modal-close" class="modal-close" aria-label="Close">&times;</button>
+      </div>
+
+      <form id="profile-form" class="modal-body form-stack">
+        <div id="profile-form-error" class="error-callout hidden"></div>
+
+        <div class="safety-callout">
+          <strong>Privacy Tip:</strong> Choose a unique site username (for example <code>kanto_trader99</code>) that is <strong>different</strong> from your Pokémon GO In-Game Name. Try typing <code>kanto_ace</code> to see the live duplicate check!
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="input-username">Unique Trade Username *</label>
+            <div class="input-prefix-wrap">
+              <span class="input-prefix">@</span>
+              <input
+                type="text"
+                id="input-username"
+                placeholder="e.g. shiny_finder_99"
+                maxlength="20"
+                autocomplete="off"
+                required
+              >
+            </div>
+            <div id="username-status" class="field-status neutral">
+              Letters, numbers, and underscores only (3–20 chars).
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="input-team">Team Badge (Optional)</label>
+            <div class="team-select-wrap">
+              <img id="team-preview-icon" src="site_and_css_icons/ball_ico.png" alt="" class="team-preview-icon">
+              <select id="input-team">
+                <option value="none">No Team / Prefer Not to Say</option>
+                <option value="mystic">Team Mystic</option>
+                <option value="valor">Team Valor</option>
+                <option value="instinct">Team Instinct</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="input-region">City / Region (Optional)</label>
+            <input type="text" id="input-region" placeholder="Leave blank for Global, or e.g. Mumbai, IN" maxlength="60">
+          </div>
+
+          <div class="form-group">
+            <label for="input-trade-style">Preferred Trade Style</label>
+            <select id="input-trade-style">
+              <option value="flexible">Flexible (Local or Event)</option>
+              <option value="local_only">Local In-Person Only</option>
+              <option value="remote_event">Remote / Special Event</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="input-match-mode">Your Default Match Engine Mode</label>
+          <select id="input-match-mode">
+            <option value="mutual_only">Strict Mutual Swaps Only (2-Way: both want &amp; offer)</option>
+            <option value="include_oneway">Include 1-Way Matches (open to negotiation)</option>
+          </select>
+        </div>
+
+        <div class="private-box">
+          <div class="private-box-head">
+            <strong>Private Pokémon GO Details (Never Shown Publicly)</strong>
+            <span>Shared only inside a chat if you click "Share Friend Code"</span>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="input-pogo-ign">Pokémon GO In-Game Name (Optional)</label>
+              <input type="text" id="input-pogo-ign" placeholder="Must differ from your trade username" maxlength="30">
+            </div>
+            <div class="form-group">
+              <label for="input-friend-code">12-Digit Friend Code (Optional)</label>
+              <input type="text" id="input-friend-code" placeholder="e.g. 1234 5678 9012" maxlength="19">
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="submit" id="profile-save-btn" class="btn btn-primary btn-block">
+            Save Handle &amp; Continue
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Scripts (works via both file:// and HTTP/HTTPS) -->
+  <script src="data/variants.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/catalog.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/leaderboard.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
