@@ -258,7 +258,7 @@
                 id: 'msg_welcome_' + Date.now(),
                 sender_id: partnerObj.id,
                 msg_type: 'system',
-                body: 'Matched on PokéSwap GO! Propose a swap or say hello below.',
+                body: 'Matched on SyncGO! Propose a swap or say hello below.',
                 payload: {},
                 created_at: new Date().toISOString()
               }

@@ -10,7 +10,7 @@
   const PokeSwap = (global.PokeSwap = global.PokeSwap || {});
 
   PokeSwap.CONFIG = {
-    APP_NAME: 'PokéSwap GO',
+    APP_NAME: 'SyncGO',
     SUPABASE_URL: 'https://phsjrdslnlfkpiuepyqs.supabase.co',
     SUPABASE_ANON_KEY: 'sb_publishable_i0zpRtLUGjRSiPIkPZKekg_y8RGBGh_',
     PAGE_SIZE: 60,
