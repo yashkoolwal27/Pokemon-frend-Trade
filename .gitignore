@@ -3,8 +3,5 @@
 Thumbs.db
 desktop.ini
 
-# Unused duplicate raw/pokedex sprite folders (~279 MB);
-# the app renders from all_pokemon_variants/composited_cards/
-all_pokemon_variants/composited_cards_pokedex/
-all_pokemon_variants/named_sprites/
-sprites/
+# Archive / intermediate raw sprite folders & CSVs (~279 MB)
+assets/raw/

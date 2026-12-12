@@ -74,14 +74,14 @@
   function getCardImageInfo(item) {
     if (!item) {
       return {
-        src: 'site_and_css_icons/ball_ico.png',
+        src: 'assets/ui/ball_ico.png',
         isFallback: true
       };
     }
 
     if (item.f) {
       return {
-        src: 'all_pokemon_variants/composited_cards/' + encodeURIComponent(item.f),
+        src: 'assets/cards/' + encodeURIComponent(item.f),
         isFallback: false
       };
     }
@@ -90,13 +90,13 @@
     const fallbackFile = normalFileById.get(item._id);
     if (fallbackFile) {
       return {
-        src: 'all_pokemon_variants/composited_cards/' + encodeURIComponent(fallbackFile),
+        src: 'assets/cards/' + encodeURIComponent(fallbackFile),
         isFallback: true
       };
     }
 
     return {
-      src: 'site_and_css_icons/ball_ico.png',
+      src: 'assets/ui/ball_ico.png',
       isFallback: true
     };
   }

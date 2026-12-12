@@ -15,12 +15,15 @@
   const MatchesUI = PokeSwap.MatchesUI;
   const Chat = PokeSwap.Chat;
 
+  const COLS_STORAGE_KEY = 'pokeswap_catalog_cols_v1';
+
   const state = {
     activeTab: 'catalog',
     query: '',
     variantFilter: 'all',
     sortBy: 'pokedex',
     sortDir: 'asc',
+    cols: 'auto',
     page: 1,
     loadedCount: 0,
     totalMatches: 0,
@@ -72,16 +75,16 @@
 
     const counts = Catalog.getCounts();
     const filters = [
-      { id: 'all', label: 'All', count: counts.all, icon: 'site_and_css_icons/ball_ico.png' },
+      { id: 'all', label: 'All', count: counts.all, icon: 'assets/ui/ball_ico.png' },
       { id: 'normal', label: 'Normal', count: counts.normal, icon: '' },
-      { id: 'shiny', label: 'Shiny', count: counts.shiny, icon: 'badges_and_filters/w_shiny.png' },
-      { id: 'purified', label: 'Purified', count: counts.purified, icon: 'badges_and_filters/w_purified.png' },
-      { id: 'shiny_purified', label: 'Shiny Purified', count: counts.shiny_purified, icon: 'badges_and_filters/purified.png' },
-      { id: 'dynamax', label: 'Dynamax', count: counts.dynamax, icon: 'badges_and_filters/w_dmax.png' },
-      { id: 'shiny_dynamax', label: 'Shiny Dynamax', count: counts.shiny_dynamax, icon: 'badges_and_filters/w_dmax.png' },
-      { id: 'gmax', label: 'Gigantamax', count: counts.gmax, icon: 'badges_and_filters/w_gmax.png' },
-      { id: 'gmax_shiny', label: 'Gmax Shiny', count: counts.gmax_shiny, icon: 'badges_and_filters/w_gmax.png' },
-      { id: 'costume_form', label: 'Forms & Costumes', count: counts.costume_form, icon: 'badges_and_filters/w_event.png' }
+      { id: 'shiny', label: 'Shiny', count: counts.shiny, icon: 'assets/badges/w_shiny.png' },
+      { id: 'purified', label: 'Purified', count: counts.purified, icon: 'assets/badges/w_purified.png' },
+      { id: 'shiny_purified', label: 'Shiny Purified', count: counts.shiny_purified, icon: 'assets/badges/purified.png' },
+      { id: 'dynamax', label: 'Dynamax', count: counts.dynamax, icon: 'assets/badges/w_dmax.png' },
+      { id: 'shiny_dynamax', label: 'Shiny Dynamax', count: counts.shiny_dynamax, icon: 'assets/badges/w_dmax.png' },
+      { id: 'gmax', label: 'Gigantamax', count: counts.gmax, icon: 'assets/badges/w_gmax.png' },
+      { id: 'gmax_shiny', label: 'Gmax Shiny', count: counts.gmax_shiny, icon: 'assets/badges/w_gmax.png' },
+      { id: 'costume_form', label: 'Forms & Costumes', count: counts.costume_form, icon: 'assets/badges/w_event.png' }
     ];
 
     container.innerHTML = filters
@@ -118,7 +121,7 @@
     const inWant = uid ? Store.hasListing(uid, 'want', item.k) : false;
     const inOffer = uid ? Store.hasListing(uid, 'offer', item.k) : false;
     const fallbackOverlay = imgInfo.isFallback
-      ? '<img class="fallback-shiny-badge" src="badges_and_filters/shiny.png" alt="Shiny" title="Shiny sprite fallback">'
+      ? '<img class="fallback-shiny-badge" src="assets/badges/shiny.png" alt="Shiny" title="Shiny sprite fallback">'
       : '';
     const iconHtml = meta.icon
       ? '<img class="badge-icon" src="' + escapeHtml(meta.icon) + '" alt="" loading="lazy">'
@@ -144,7 +147,7 @@
       escapeHtml(imgInfo.src) +
       '" alt="' +
       escapeHtml(item.n) +
-      '" loading="lazy" onerror="this.onerror=null;this.src=\'site_and_css_icons/ball_ico.png\';">' +
+      '" loading="lazy" onerror="this.onerror=null;this.src=\'assets/ui/ball_ico.png\';">' +
       fallbackOverlay +
       '</div>' +
       '<h3 class="poke-card-name" title="' +
@@ -212,11 +215,51 @@
     }
   }
 
+  function applyCatalogViewCols(colsVal) {
+    state.cols = colsVal || 'auto';
+    try {
+      global.localStorage.setItem(COLS_STORAGE_KEY, String(state.cols));
+    } catch (e) {
+      // Ignore
+    }
+
+    const grid = document.getElementById('catalog-grid');
+    const mainContainer = document.getElementById('main-container');
+    const selectEl = document.getElementById('catalog-cols-select');
+    if (selectEl && selectEl.value !== String(state.cols)) {
+      selectEl.value = String(state.cols);
+    }
+
+    const numCols = parseInt(state.cols, 10);
+    if (grid) {
+      if (!isNaN(numCols) && numCols >= 6 && numCols <= 20) {
+        grid.style.setProperty('--grid-cols', String(numCols));
+        const density = numCols >= 14 ? 'ultra' : numCols >= 9 ? 'compact' : 'normal';
+        grid.setAttribute('data-density', density);
+        grid.classList.add('custom-cols');
+      } else {
+        grid.style.removeProperty('--grid-cols');
+        grid.setAttribute('data-density', 'normal');
+        grid.classList.remove('custom-cols');
+      }
+    }
+
+    if (mainContainer) {
+      mainContainer.classList.toggle(
+        'wide-grid',
+        state.activeTab === 'catalog' && !isNaN(numCols) && numCols >= 10
+      );
+    }
+  }
+
   function loadNextCatalogBatch() {
     if (state.isLoadingBatch || !state.hasMore || state.activeTab !== 'catalog') return;
 
     const grid = document.getElementById('catalog-grid');
     if (!grid) return;
+
+    const numCols = parseInt(state.cols, 10);
+    const batchSize = !isNaN(numCols) && numCols >= 12 ? Math.max(CONFIG.PAGE_SIZE, numCols * 6) : CONFIG.PAGE_SIZE;
 
     state.isLoadingBatch = true;
     const result = Catalog.searchVariants({
@@ -225,7 +268,7 @@
       sortBy: state.sortBy,
       sortDir: state.sortDir,
       page: state.page,
-      pageSize: CONFIG.PAGE_SIZE
+      pageSize: batchSize
     });
 
     state.totalMatches = result.total;
@@ -233,7 +276,7 @@
     if (state.page === 1 && result.items.length === 0) {
       grid.innerHTML =
         '<div class="empty-state">' +
-        '<img src="site_and_css_icons/ball_ico.png" alt="" class="empty-icon">' +
+        '<img src="assets/ui/ball_ico.png" alt="" class="empty-icon">' +
         '<h3>No Pokémon variants matched</h3>' +
         '<p>Try clearing your search or switching the variant filter chip above.</p>' +
         '</div>';
@@ -282,13 +325,12 @@
 
   function renderAuthHeaderAndBanner(session) {
     const headerActions = document.getElementById('header-auth-area');
-    const heroGuest = document.getElementById('hero-guest');
     const trainerBar = document.getElementById('trainer-status-bar');
 
     if (headerActions) {
       if (!session) {
         headerActions.innerHTML =
-          '<button type="button" class="btn btn-secondary btn-sm" id="header-demo-btn">Demo Mode</button>' +
+          '<button type="button" class="btn btn-secondary btn-sm" id="header-demo-btn">Demo</button>' +
           '<button type="button" class="btn btn-primary btn-sm" id="header-signin-btn">Sign In</button>';
       } else {
         const profile = session.profile;
@@ -312,12 +354,10 @@
       }
     }
 
-    if (heroGuest && trainerBar) {
+    if (trainerBar) {
       if (!session) {
-        heroGuest.classList.remove('hidden');
         trainerBar.classList.add('hidden');
       } else {
-        heroGuest.classList.add('hidden');
         trainerBar.classList.remove('hidden');
 
         const profile = session.profile;
@@ -365,7 +405,7 @@
 
   function switchTab(tabId) {
     state.activeTab = tabId;
-    document.querySelectorAll('.nav-tab').forEach(function (btn) {
+    document.querySelectorAll('.nav-tab, .mobile-nav-btn').forEach(function (btn) {
       btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
     });
     document.querySelectorAll('.view-panel').forEach(function (panel) {
@@ -374,6 +414,14 @@
     const scrollTopBtn = document.getElementById('scroll-top-btn');
     if (scrollTopBtn) {
       scrollTopBtn.classList.toggle('hidden', tabId !== 'catalog' || global.scrollY < 500);
+    }
+    const mainContainer = document.getElementById('main-container');
+    const numCols = parseInt(state.cols, 10);
+    if (mainContainer) {
+      mainContainer.classList.toggle(
+        'wide-grid',
+        tabId === 'catalog' && !isNaN(numCols) && numCols >= 10
+      );
     }
     if (tabId === 'leaderboard') {
       renderLeaderboard();
@@ -423,7 +471,7 @@
     if (rows.length === 0) {
       listEl.innerHTML =
         '<div class="empty-state">' +
-        '<img src="site_and_css_icons/ball_ico.png" alt="" class="empty-icon">' +
+        '<img src="assets/ui/ball_ico.png" alt="" class="empty-icon">' +
         '<h3>No Pokémon matched on the leaderboard</h3>' +
         '<p>Try clearing your filter or switching the variant category above.</p>' +
         '</div>';
@@ -463,7 +511,7 @@
           escapeHtml(imgInfo.src) +
           '" alt="' +
           escapeHtml(item.n) +
-          '" loading="lazy" onerror="this.onerror=null;this.src=\'site_and_css_icons/ball_ico.png\';">' +
+          '" loading="lazy" onerror="this.onerror=null;this.src=\'assets/ui/ball_ico.png\';">' +
           '</div>' +
           '<div class="lb-info">' +
           '<div class="lb-title-line">' +
@@ -525,8 +573,8 @@
   }
 
   function bindGlobalEvents() {
-    // Nav tabs
-    document.querySelectorAll('.nav-tab').forEach(function (btn) {
+    // Nav tabs (desktop + mobile bottom bar)
+    document.querySelectorAll('.nav-tab, .mobile-nav-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
         switchTab(btn.getAttribute('data-tab'));
       });
@@ -538,13 +586,6 @@
         switchTab(btn.getAttribute('data-goto-tab'));
       });
     });
-
-    // Hero buttons
-    const heroGoogle = document.getElementById('hero-signin-btn');
-    if (heroGoogle) heroGoogle.addEventListener('click', Auth.openSignInModal);
-
-    const heroDemo = document.getElementById('hero-demo-btn');
-    if (heroDemo) heroDemo.addEventListener('click', Auth.quickDemoSignIn);
 
     const barEdit = document.getElementById('bar-edit-profile-btn');
     if (barEdit) {
@@ -600,6 +641,15 @@
         if (!btn) return;
         state.variantFilter = btn.getAttribute('data-filter') || 'all';
         renderFilterChips();
+        renderCatalog();
+      });
+    }
+
+    // Grid columns view selector (6 to 20 per line + Auto)
+    const colsSelect = document.getElementById('catalog-cols-select');
+    if (colsSelect) {
+      colsSelect.addEventListener('change', function () {
+        applyCatalogViewCols(colsSelect.value);
         renderCatalog();
       });
     }
@@ -740,6 +790,13 @@
   }
 
   document.addEventListener('DOMContentLoaded', async function () {
+    try {
+      const savedCols = global.localStorage.getItem(COLS_STORAGE_KEY);
+      if (savedCols) state.cols = savedCols;
+    } catch (e) {
+      // Ignore
+    }
+    applyCatalogViewCols(state.cols);
     renderFilterChips();
     renderLeaderboardFilterChips();
     renderCatalog();

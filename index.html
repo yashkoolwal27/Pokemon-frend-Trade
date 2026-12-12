@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SyncGO — Instant Wanted-Offer Pokémon GO Trading</title>
-  <link rel="icon" type="image/svg+xml" href="site_and_css_icons/syncgo-icon.svg">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" type="image/svg+xml" href="assets/ui/syncgo-icon.svg">
+  <link rel="stylesheet" href="src/styles/main.css">
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
       <div class="brand">
-        <img src="site_and_css_icons/syncgo-logo.svg" alt="SyncGO" class="brand-logo" onerror="this.src='site_and_css_icons/ball_ico.png'">
+        <img src="assets/ui/syncgo-logo.svg" alt="SyncGO" class="brand-logo" onerror="this.src='assets/ui/ball_ico.png'">
         <div class="brand-text">
           <span class="brand-name">SyncGO</span>
           <span class="brand-tag">Instant Wanted-Offer Sync</span>
@@ -42,61 +42,11 @@
     </div>
   </header>
 
-  <main class="container main-content">
-    <!-- Guest Hero Banner (shown when signed out) -->
-    <section id="hero-guest" class="hero-card">
-      <div class="hero-copy">
-        <span class="hero-eyebrow">Pokémon GO Trade Engine</span>
-        <h1>Find the right trainer for every Pokémon trade.</h1>
-        <p>
-          Create a <strong>unique trade username</strong> (separate from your Pokémon GO IGN for privacy),
-          build your <strong>Wanted</strong> &amp; <strong>Can Offer</strong> lists from 4,222 variants, and
-          match automatically with traders who want what you have.
-        </p>
-        <div class="hero-actions">
-          <button type="button" class="btn btn-google" id="hero-signin-btn">
-            <svg class="google-svg" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
-              <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.24 0-5.99-2.19-6.97-5.14H1.01v3.14C3.05 21.22 7.21 24 12 24z"/>
-              <path fill="#FBBC05" d="M5.03 14.03A7.22 7.22 0 0 1 4.64 12c0-.7.14-1.38.39-2.03V6.83H1.01A11.96 11.96 0 0 0 0 12c0 1.94.46 3.77 1.01 5.17l4.02-3.14z"/>
-              <path fill="#EA4335" d="M12 4.75c1.79 0 3.41.62 4.68 1.83l3.51-3.51C18.07 1.09 15.29 0 12 0 7.21 0 3.05 2.78 1.01 6.83l4.02 3.14c.98-2.95 3.73-5.22 6.97-5.22z"/>
-            </svg>
-            Continue with Google
-          </button>
-          <button type="button" class="btn btn-secondary" id="hero-demo-btn">
-            Try Demo Mode (Instant)
-          </button>
-        </div>
-      </div>
-      <div class="hero-steps">
-        <div class="step-item">
-          <span class="step-num">1</span>
-          <div>
-            <strong>Google Sign-In + Unique Handle</strong>
-            <p>Your site handle stays separate from your PoGO In-Game Name.</p>
-          </div>
-        </div>
-        <div class="step-item">
-          <span class="step-num">2</span>
-          <div>
-            <strong>Wanted &amp; Can Offer Lists</strong>
-            <p>Pick Normal, Shiny, Purified, Dynamax, Gigantamax &amp; Costumes.</p>
-          </div>
-        </div>
-        <div class="step-item">
-          <span class="step-num">3</span>
-          <div>
-            <strong>Match &amp; Real-Time Chat</strong>
-            <p>2-way mutual swaps or 1-way offers—you control the rules.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
+  <main class="container main-content" id="main-container">
     <!-- Signed-in Trainer Status Bar -->
     <section id="trainer-status-bar" class="trainer-bar hidden">
       <div class="trainer-bar-left">
-        <img id="bar-team-icon" src="site_and_css_icons/ball_ico.png" alt="" class="bar-team-icon">
+        <img id="bar-team-icon" src="assets/ui/ball_ico.png" alt="" class="bar-team-icon">
         <div>
           <div class="bar-title-row">
             <strong id="bar-username">@trainer</strong>
@@ -132,15 +82,38 @@
 
       <div class="catalog-status-bar">
         <span id="catalog-summary" class="catalog-summary">Loading catalog...</span>
-        <div class="sort-controls" role="group" aria-label="Sort catalog">
-          <label for="catalog-sort-by" class="sort-label">Sort:</label>
-          <select id="catalog-sort-by" class="sort-select">
-            <option value="pokedex">Pokédex #</option>
-            <option value="name">Name</option>
-          </select>
-          <button type="button" id="catalog-sort-dir" class="btn btn-secondary btn-sm sort-dir-btn" data-dir="asc" title="Toggle Ascending / Descending order">
-            &uarr; Ascending
-          </button>
+        <div class="catalog-toolbar-right">
+          <div class="sort-controls" role="group" aria-label="View columns">
+            <label for="catalog-cols-select" class="sort-label">View:</label>
+            <select id="catalog-cols-select" class="sort-select" title="Cards per row">
+              <option value="auto">Auto</option>
+              <option value="6">6 / line</option>
+              <option value="7">7 / line</option>
+              <option value="8">8 / line</option>
+              <option value="9">9 / line</option>
+              <option value="10">10 / line</option>
+              <option value="11">11 / line</option>
+              <option value="12">12 / line</option>
+              <option value="13">13 / line</option>
+              <option value="14">14 / line</option>
+              <option value="15">15 / line</option>
+              <option value="16">16 / line</option>
+              <option value="17">17 / line</option>
+              <option value="18">18 / line</option>
+              <option value="19">19 / line</option>
+              <option value="20">20 / line</option>
+            </select>
+          </div>
+          <div class="sort-controls" role="group" aria-label="Sort catalog">
+            <label for="catalog-sort-by" class="sort-label">Sort:</label>
+            <select id="catalog-sort-by" class="sort-select">
+              <option value="pokedex">Pokédex #</option>
+              <option value="name">Name</option>
+            </select>
+            <button type="button" id="catalog-sort-dir" class="btn btn-secondary btn-sm sort-dir-btn" data-dir="asc" title="Toggle Ascending / Descending order">
+              &uarr; Ascending
+            </button>
+          </div>
         </div>
       </div>
 
@@ -204,7 +177,7 @@
     <!-- VIEW 3: My Trade Lists (Part 3) -->
     <section id="view-lists" class="view-panel hidden">
       <div id="lists-auth-gate" class="part-preview-card hidden">
-        <img src="badges_and_filters/w_shiny.png" alt="" class="preview-icon">
+        <img src="assets/badges/w_shiny.png" alt="" class="preview-icon">
         <h2>Build Your Wanted &amp; Can Offer Lists</h2>
         <p id="lists-gate-text">Sign in with Google or Demo Mode to create your Wanted and Can Offer trade lists.</p>
         <button type="button" id="lists-gate-btn" class="btn btn-primary">Sign In / Try Demo Mode</button>
@@ -278,7 +251,7 @@
     <!-- VIEW 4: Find Matches (Part 4) -->
     <section id="view-matches" class="view-panel hidden">
       <div id="matches-auth-gate" class="part-preview-card hidden">
-        <img src="badges_and_filters/w_legendary.png" alt="" class="preview-icon">
+        <img src="assets/badges/w_legendary.png" alt="" class="preview-icon">
         <h2>Smart Matching Engine</h2>
         <p id="matches-gate-text">
           Sign in with Google or Demo Mode and add Wanted &amp; Offer Pokémon to find matching trainers.
@@ -334,7 +307,7 @@
     <!-- VIEW 5: Real-Time Trade Chat (Part 5) -->
     <section id="view-chat" class="view-panel hidden">
       <div id="chat-auth-gate" class="part-preview-card hidden">
-        <img src="badges_and_filters/w_event.png" alt="" class="preview-icon">
+        <img src="assets/badges/w_event.png" alt="" class="preview-icon">
         <h2>Real-Time Trade Chat</h2>
         <p id="chat-gate-text">Sign in with Google or Demo Mode to message matched trainers.</p>
         <button type="button" id="chat-gate-btn" class="btn btn-primary">Sign In / Try Demo Mode</button>
@@ -350,7 +323,7 @@
 
         <div class="chat-main">
           <div id="chat-pane-empty" class="chat-pane-empty">
-            <img src="badges_and_filters/w_event.png" alt="" class="preview-icon">
+            <img src="assets/badges/w_event.png" alt="" class="preview-icon">
             <h3>Select a conversation</h3>
             <p>Or open <strong>Find Matches</strong> and click <strong>Open Trade Chat</strong> on any trainer.</p>
           </div>
@@ -358,7 +331,8 @@
           <div id="chat-pane-active" class="chat-pane-active hidden">
             <div class="chat-active-head">
               <div class="chat-partner-wrap">
-                <img id="chat-partner-icon" src="site_and_css_icons/ball_ico.png" alt="" class="match-team-icon">
+                <button type="button" id="chat-mobile-back" class="btn btn-ghost btn-xs chat-mobile-back">&larr; Back</button>
+                <img id="chat-partner-icon" src="assets/ui/ball_ico.png" alt="" class="match-team-icon">
                 <div>
                   <strong id="chat-partner-name">@trainer</strong>
                   <div id="chat-partner-meta" class="match-trainer-meta"></div>
@@ -474,7 +448,7 @@
           <div class="form-group">
             <label for="input-team">Team Badge (Optional)</label>
             <div class="team-select-wrap">
-              <img id="team-preview-icon" src="site_and_css_icons/ball_ico.png" alt="" class="team-preview-icon">
+              <img id="team-preview-icon" src="assets/ui/ball_ico.png" alt="" class="team-preview-icon">
               <select id="input-team">
                 <option value="none">No Team / Prefer Not to Say</option>
                 <option value="mystic">Team Mystic</option>
@@ -540,7 +514,7 @@
     <div class="modal-card">
       <div class="modal-header">
         <div class="meta-modal-head">
-          <img id="meta-modal-img" src="site_and_css_icons/ball_ico.png" alt="" class="meta-modal-thumb">
+          <img id="meta-modal-img" src="assets/ui/ball_ico.png" alt="" class="meta-modal-thumb">
           <div>
             <h2 id="meta-modal-name">Pokémon</h2>
             <p id="meta-modal-sub">Optional Trade Details</p>
@@ -603,20 +577,47 @@
     </div>
   </div>
 
+  <!-- Mobile Bottom Navigation Bar (phones) -->
+  <nav id="mobile-bottom-nav" class="mobile-bottom-nav" aria-label="Mobile navigation">
+    <button type="button" class="mobile-nav-btn active" data-tab="catalog">
+      <img src="assets/ui/ball_ico.png" alt="" class="mobile-nav-icon">
+      <span>Catalog</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-tab="leaderboard">
+      <img src="assets/badges/w_legendary.png" alt="" class="mobile-nav-icon">
+      <span>Top</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-tab="lists">
+      <img src="assets/badges/w_shiny.png" alt="" class="mobile-nav-icon">
+      <span>Lists</span>
+      <em id="mobile-lists-badge" class="mobile-badge hidden">0</em>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-tab="matches">
+      <img src="assets/badges/w_dmax.png" alt="" class="mobile-nav-icon">
+      <span>Matches</span>
+      <em id="mobile-matches-badge" class="mobile-badge hidden">0</em>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-tab="chat">
+      <img src="assets/badges/w_event.png" alt="" class="mobile-nav-icon">
+      <span>Chat</span>
+      <em id="mobile-chat-badge" class="mobile-badge hidden">0</em>
+    </button>
+  </nav>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <!-- Scripts (works via both file:// and HTTP/HTTPS) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="data/variants.js"></script>
-  <script src="js/config.js"></script>
-  <script src="js/catalog.js"></script>
-  <script src="js/store.js"></script>
-  <script src="js/leaderboard.js"></script>
-  <script src="js/auth.js"></script>
-  <script src="js/lists.js"></script>
-  <script src="js/matcher.js"></script>
-  <script src="js/matches_ui.js"></script>
-  <script src="js/chat.js"></script>
-  <script src="js/app.js"></script>
+  <script src="src/data/variants.js"></script>
+  <script src="src/js/config.js"></script>
+  <script src="src/js/catalog.js"></script>
+  <script src="src/js/store.js"></script>
+  <script src="src/js/leaderboard.js"></script>
+  <script src="src/js/auth.js"></script>
+  <script src="src/js/lists.js"></script>
+  <script src="src/js/matcher.js"></script>
+  <script src="src/js/matches_ui.js"></script>
+  <script src="src/js/chat.js"></script>
+  <script src="src/js/app.js"></script>
 </body>
 </html>

@@ -63,7 +63,7 @@
           '<div class="quick-add-row">' +
           '<img src="' +
           escapeHtml(imgInfo.src) +
-          '" alt="" class="quick-add-img" onerror="this.onerror=null;this.src=\'site_and_css_icons/ball_ico.png\';">' +
+          '" alt="" class="quick-add-img" onerror="this.onerror=null;this.src=\'assets/ui/ball_ico.png\';">' +
           '<div class="quick-add-info">' +
           '<div class="quick-add-title">' +
           '<span class="pokedex-num">#' +
@@ -159,7 +159,7 @@
           escapeHtml(imgInfo.src) +
           '" alt="' +
           escapeHtml(item.n) +
-          '" class="trade-item-img" loading="lazy" onerror="this.onerror=null;this.src=\'site_and_css_icons/ball_ico.png\';">' +
+          '" class="trade-item-img" loading="lazy" onerror="this.onerror=null;this.src=\'assets/ui/ball_ico.png\';">' +
           '<div class="trade-item-body">' +
           '<div class="trade-item-head">' +
           '<span class="pokedex-num">#' +
@@ -249,14 +249,16 @@
   }
 
   function updateNavBadge(totalCount) {
-    const badge = document.getElementById('nav-lists-badge');
-    if (!badge) return;
-    if (totalCount > 0) {
-      badge.textContent = String(totalCount);
-      badge.classList.remove('hidden');
-    } else {
-      badge.classList.add('hidden');
-    }
+    ['nav-lists-badge', 'mobile-lists-badge'].forEach(function (id) {
+      const badge = document.getElementById(id);
+      if (!badge) return;
+      if (totalCount > 0) {
+        badge.textContent = String(totalCount);
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    });
   }
 
   function openMetaModal(listType, variantKey) {

@@ -57,14 +57,16 @@
   }
 
   function updateNavBadge(count) {
-    const badge = document.getElementById('nav-chat-badge');
-    if (!badge) return;
-    if (count > 0) {
-      badge.textContent = String(count);
-      badge.classList.remove('hidden');
-    } else {
-      badge.classList.add('hidden');
-    }
+    ['nav-chat-badge', 'mobile-chat-badge'].forEach(function (id) {
+      const badge = document.getElementById(id);
+      if (!badge) return;
+      if (count > 0) {
+        badge.textContent = String(count);
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    });
   }
 
   function unsubscribeRealtime() {
@@ -276,6 +278,8 @@
       } else {
         await render();
       }
+      const ws = document.getElementById('chat-workspace');
+      if (ws) ws.classList.add('mobile-in-thread');
     } catch (err) {
       if (PokeSwap.Toast) PokeSwap.Toast(err.message || 'Could not open chat.', 'error');
     }
@@ -435,7 +439,7 @@
             '<div class="proposal-mon">' +
             '<img src="' +
             escapeHtml(Catalog.getCardImageInfo(giveItem).src) +
-            '" alt="" onerror="this.src=\'site_and_css_icons/ball_ico.png\';">' +
+            '" alt="" onerror="this.src=\'assets/ui/ball_ico.png\';">' +
             '<span>' +
             escapeHtml(leftLabel) +
             ': <strong>' +
@@ -446,7 +450,7 @@
             '<div class="proposal-mon">' +
             '<img src="' +
             escapeHtml(Catalog.getCardImageInfo(getItem).src) +
-            '" alt="" onerror="this.src=\'site_and_css_icons/ball_ico.png\';">' +
+            '" alt="" onerror="this.src=\'assets/ui/ball_ico.png\';">' +
             '<span>' +
             escapeHtml(rightLabel) +
             ': <strong>' +
@@ -874,6 +878,8 @@
         subscribeRealtime(activeConvId);
         renderInbox();
         renderActivePane();
+        const ws = document.getElementById('chat-workspace');
+        if (ws) ws.classList.add('mobile-in-thread');
       });
     }
 
@@ -901,6 +907,14 @@
 
     const blockBtn = document.getElementById('chat-block-btn');
     if (blockBtn) blockBtn.addEventListener('click', handleBlockPartner);
+
+    const mobileBackBtn = document.getElementById('chat-mobile-back');
+    if (mobileBackBtn) {
+      mobileBackBtn.addEventListener('click', function () {
+        const ws = document.getElementById('chat-workspace');
+        if (ws) ws.classList.remove('mobile-in-thread');
+      });
+    }
 
     const propClose = document.getElementById('proposal-modal-close');
     if (propClose) propClose.addEventListener('click', closeProposalModal);

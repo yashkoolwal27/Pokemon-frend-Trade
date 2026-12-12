@@ -1,7 +1,7 @@
 ﻿# PokéSwap GO — Zero-Dependency Local HTTP Server (PowerShell)
 # Run this so Google OAuth can redirect to http://localhost:8080/index.html
 $port = 8080
-$root = Split-Path -Parent $MyInvocation.MyCommand.Path
+$root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $listener = New-Object System.Net.HttpListener
 $listener.Prefixes.Add("http://localhost:$port/")
 $listener.Start()

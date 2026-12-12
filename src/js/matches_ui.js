@@ -40,14 +40,16 @@
   }
 
   function updateNavMatchesBadge(count) {
-    const badge = document.getElementById('nav-matches-badge');
-    if (!badge) return;
-    if (count > 0) {
-      badge.textContent = String(count);
-      badge.classList.remove('hidden');
-    } else {
-      badge.classList.add('hidden');
-    }
+    ['nav-matches-badge', 'mobile-matches-badge'].forEach(function (id) {
+      const badge = document.getElementById(id);
+      if (!badge) return;
+      if (count > 0) {
+        badge.textContent = String(count);
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    });
   }
 
   function renderSwapPokemonChips(pairs, side) {
@@ -90,7 +92,7 @@
           escapeHtml(imgInfo.src) +
           '" alt="' +
           escapeHtml(name) +
-          '" class="swap-mini-img" loading="lazy" onerror="this.onerror=null;this.src=\'site_and_css_icons/ball_ico.png\';">' +
+          '" class="swap-mini-img" loading="lazy" onerror="this.onerror=null;this.src=\'assets/ui/ball_ico.png\';">' +
           '<div class="swap-mini-info">' +
           '<div class="swap-mini-name"><span class="pokedex-num">#' +
           escapeHtml(pokedex) +
@@ -254,7 +256,7 @@
     if (data.myActiveWants === 0 && data.myActiveOffers === 0) {
       resultsEl.innerHTML =
         '<div class="empty-state">' +
-        '<img src="badges_and_filters/w_legendary.png" alt="" class="empty-icon">' +
+        '<img src="assets/badges/w_legendary.png" alt="" class="empty-icon">' +
         '<h3>Your Wanted &amp; Can Offer lists are empty</h3>' +
         '<p>Add Pokémon you want and Pokémon you can offer, or load sample lists to test matching right away.</p>' +
         '<div class="empty-actions">' +
@@ -286,7 +288,7 @@
 
       resultsEl.innerHTML =
         '<div class="empty-state">' +
-        '<img src="site_and_css_icons/ball_ico.png" alt="" class="empty-icon">' +
+        '<img src="assets/ui/ball_ico.png" alt="" class="empty-icon">' +
         '<h3>No matches found for current settings</h3>' +
         '<p>' +
         hint +
