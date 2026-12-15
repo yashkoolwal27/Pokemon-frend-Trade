@@ -1609,8 +1609,19 @@ body {
 }
 
 .mode-explain {
+  flex: 1;
+  min-width: 240px;
   font-size: 0.82rem;
+  line-height: 1.45;
   color: var(--text-muted);
+  background: rgba(11, 17, 32, 0.55);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+}
+
+.mode-explain strong {
+  color: var(--primary);
 }
 
 .matches-filter-grid {

@@ -239,6 +239,17 @@
       btn.classList.toggle('active', btn.getAttribute('data-match-mode') === activeMode);
     });
 
+    const explainEl = document.getElementById('match-mode-explain');
+    if (explainEl) {
+      if (activeMode === 'include_oneway') {
+        explainEl.innerHTML =
+          '<strong>Include 1-Way Matches:</strong> Shows 2-way swaps first, plus trainers who <em>either</em> have a Pokémon you want <em>or</em> want a Pokémon you offer so you can negotiate in chat.';
+      } else {
+        explainEl.innerHTML =
+          '<strong>Mutual Swaps Only (2-Way):</strong> Shows only trainers where <em>both</em> of you match — they offer a Pokémon from your Wanted list <strong>and</strong> want one from your Can Offer list.';
+      }
+    }
+
     const data = await Matcher.findMatches(session, {
       mode: activeMode,
       pokemonQuery: filterState.pokemonQuery,
