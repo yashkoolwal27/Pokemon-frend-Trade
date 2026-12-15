@@ -83,6 +83,9 @@
       <div class="catalog-status-bar">
         <span id="catalog-summary" class="catalog-summary">Loading catalog...</span>
         <div class="catalog-toolbar-right">
+          <button type="button" id="catalog-icon-view-btn" class="btn btn-secondary btn-sm" aria-pressed="false" title="Switch between Full Cards and Sprite Icon Grid">
+            Icon View
+          </button>
           <div class="sort-controls" role="group" aria-label="View columns">
             <label for="catalog-cols-select" class="sort-label">View:</label>
             <select id="catalog-cols-select" class="sort-select" title="Cards per row">
@@ -585,6 +588,27 @@
         </div>
         <button type="submit" class="btn btn-primary btn-block">Send Swap Proposal</button>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL 5: Quick Sprite Tap (Icon View) -->
+  <div id="quick-tile-modal" class="modal-backdrop hidden" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <div class="meta-modal-head">
+          <span id="quick-tile-num" class="pokedex-num">#0001</span>
+          <span id="quick-tile-badge" class="variant-badge badge-normal">Normal</span>
+        </div>
+        <button type="button" id="quick-tile-close" class="modal-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body quick-tile-body">
+        <img id="quick-tile-img" src="assets/ui/ball_ico.png" alt="" class="quick-tile-art">
+        <h3 id="quick-tile-name" class="quick-tile-title">Pokémon</h3>
+        <div class="quick-tile-actions">
+          <button type="button" id="quick-tile-want" class="btn-want">+ Want</button>
+          <button type="button" id="quick-tile-offer" class="btn-offer">+ Offer</button>
+        </div>
+      </div>
     </div>
   </div>
 

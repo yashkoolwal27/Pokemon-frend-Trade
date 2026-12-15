@@ -2555,7 +2555,109 @@ body {
 }
 
 @media (max-width: 420px) {
-  .catalog-grid:not(.custom-cols) {
+  .catalog-grid:not(.custom-cols):not(.icon-only-grid) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* Sprite Icon-Only Grid View (Dense Mobile & Desktop View) */
+.btn.is-active-toggle {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: var(--primary);
+  color: #e0f2fe;
+}
+
+.catalog-grid.icon-only-grid {
+  gap: 5px;
+}
+
+.catalog-grid.icon-only-grid:not(.custom-cols) {
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+}
+
+@media (max-width: 768px) {
+  .catalog-grid.icon-only-grid:not(.custom-cols) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
+  }
+}
+
+.catalog-grid.icon-only-grid .poke-card {
+  padding: 3px;
+  gap: 0;
+  border-radius: 10px;
+  aspect-ratio: 1 / 1;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.catalog-grid.icon-only-grid .poke-card-top,
+.catalog-grid.icon-only-grid .poke-card-name,
+.catalog-grid.icon-only-grid .poke-card-actions {
+  display: none;
+}
+
+.catalog-grid.icon-only-grid .poke-card-art {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+}
+
+.catalog-grid.icon-only-grid .poke-card-art img {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: contain;
+}
+
+.catalog-grid.icon-only-grid .poke-card.in-want {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.55);
+}
+
+.catalog-grid.icon-only-grid .poke-card.in-offer {
+  border-color: var(--success);
+  box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.55);
+}
+
+.catalog-grid.icon-only-grid .poke-card.in-want.in-offer {
+  border-color: var(--accent-gold);
+  box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.65);
+}
+
+.modal-card-sm {
+  max-width: 340px;
+}
+
+.quick-tile-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.quick-tile-art {
+  width: 112px;
+  height: 112px;
+  object-fit: contain;
+}
+
+.quick-tile-title {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.quick-tile-actions {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.quick-tile-actions .btn-want,
+.quick-tile-actions .btn-offer {
+  padding: 10px 12px;
+  font-size: 0.88rem;
 }

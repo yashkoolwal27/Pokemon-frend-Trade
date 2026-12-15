@@ -16,6 +16,7 @@
   const Chat = PokeSwap.Chat;
 
   const COLS_STORAGE_KEY = 'pokeswap_catalog_cols_v1';
+  const ICON_VIEW_STORAGE_KEY = 'pokeswap_icon_view_v1';
 
   const state = {
     activeTab: 'catalog',
@@ -24,6 +25,8 @@
     sortBy: 'pokedex',
     sortDir: 'asc',
     cols: 'auto',
+    iconView: false,
+    quickTileKey: null,
     page: 1,
     loadedCount: 0,
     totalMatches: 0,
@@ -128,7 +131,10 @@
       : '';
 
     return (
-      '<article class="poke-card" data-key="' +
+      '<article class="poke-card' +
+      (inWant ? ' in-want' : '') +
+      (inOffer ? ' in-offer' : '') +
+      '" data-key="' +
       escapeHtml(item.k) +
       '">' +
       '<div class="poke-card-top">' +
@@ -189,6 +195,73 @@
         btn.innerHTML = active ? '&#10003; Offering' : '+ Offer';
       }
     });
+    document.querySelectorAll('#catalog-grid .poke-card').forEach(function (card) {
+      const key = card.getAttribute('data-key');
+      card.classList.toggle('in-want', uid ? Store.hasListing(uid, 'want', key) : false);
+      card.classList.toggle('in-offer', uid ? Store.hasListing(uid, 'offer', key) : false);
+    });
+    if (state.quickTileKey) {
+      syncQuickTileButtons();
+    }
+  }
+
+  function syncQuickTileButtons() {
+    if (!state.quickTileKey) return;
+    const session = Auth.getSession();
+    const uid = session && session.user ? session.user.id : null;
+    const inWant = uid ? Store.hasListing(uid, 'want', state.quickTileKey) : false;
+    const inOffer = uid ? Store.hasListing(uid, 'offer', state.quickTileKey) : false;
+    const wantBtn = document.getElementById('quick-tile-want');
+    const offerBtn = document.getElementById('quick-tile-offer');
+    if (wantBtn) {
+      wantBtn.classList.toggle('is-added', inWant);
+      wantBtn.innerHTML = inWant ? '&#10003; Wanted' : '+ Want';
+    }
+    if (offerBtn) {
+      offerBtn.classList.toggle('is-added', inOffer);
+      offerBtn.innerHTML = inOffer ? '&#10003; Offering' : '+ Offer';
+    }
+  }
+
+  function openQuickTileModal(key) {
+    const item = Catalog.getByKey(key);
+    if (!item) return;
+    state.quickTileKey = key;
+
+    const meta = CONFIG.VARIANT_META[item.v] || CONFIG.VARIANT_META.normal;
+    const imgInfo = Catalog.getCardImageInfo(item);
+    const numEl = document.getElementById('quick-tile-num');
+    const badgeEl = document.getElementById('quick-tile-badge');
+    const imgEl = document.getElementById('quick-tile-img');
+    const nameEl = document.getElementById('quick-tile-name');
+
+    if (numEl) numEl.textContent = '#' + item.p;
+    if (badgeEl) {
+      badgeEl.className = 'variant-badge ' + meta.badgeClass;
+      badgeEl.textContent = meta.label;
+    }
+    if (imgEl) {
+      imgEl.src = imgInfo.src;
+      imgEl.alt = item.n;
+    }
+    if (nameEl) nameEl.textContent = item.n;
+
+    syncQuickTileButtons();
+
+    const modal = document.getElementById('quick-tile-modal');
+    if (modal) {
+      modal.classList.remove('hidden');
+      modal.setAttribute('aria-hidden', 'false');
+    }
+  }
+
+  function closeQuickTileModal() {
+    state.quickTileKey = null;
+    const modal = document.getElementById('quick-tile-modal');
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.setAttribute('aria-hidden', 'true');
+    }
   }
 
   function updateCatalogStatus() {
@@ -212,6 +285,25 @@
       } else {
         endEl.textContent = 'Reached the end — all ' + state.totalMatches.toLocaleString() + ' matching variants loaded.';
       }
+    }
+  }
+
+  function applyIconView(enabled) {
+    state.iconView = Boolean(enabled);
+    try {
+      global.localStorage.setItem(ICON_VIEW_STORAGE_KEY, state.iconView ? '1' : '0');
+    } catch (e) {
+      // Ignore
+    }
+    const grid = document.getElementById('catalog-grid');
+    if (grid) {
+      grid.classList.toggle('icon-only-grid', state.iconView);
+    }
+    const btn = document.getElementById('catalog-icon-view-btn');
+    if (btn) {
+      btn.setAttribute('aria-pressed', state.iconView ? 'true' : 'false');
+      btn.classList.toggle('is-active-toggle', state.iconView);
+      btn.textContent = state.iconView ? 'Icon View: ON' : 'Icon View';
     }
   }
 
@@ -259,7 +351,10 @@
     if (!grid) return;
 
     const numCols = parseInt(state.cols, 10);
-    const batchSize = !isNaN(numCols) && numCols >= 12 ? Math.max(CONFIG.PAGE_SIZE, numCols * 6) : CONFIG.PAGE_SIZE;
+    const batchSize =
+      state.iconView || (!isNaN(numCols) && numCols >= 12)
+        ? Math.max(CONFIG.PAGE_SIZE, (isNaN(numCols) ? 10 : numCols) * 8)
+        : CONFIG.PAGE_SIZE;
 
     state.isLoadingBatch = true;
     const result = Catalog.searchVariants({
@@ -645,6 +740,17 @@
       });
     }
 
+    // Icon View toggle
+    const iconViewBtn = document.getElementById('catalog-icon-view-btn');
+    if (iconViewBtn) {
+      iconViewBtn.addEventListener('click', function () {
+        applyIconView(!state.iconView);
+        if (state.iconView && state.hasMore) {
+          loadNextCatalogBatch();
+        }
+      });
+    }
+
     // Grid columns view selector (6 to 20 per line + Auto)
     const colsSelect = document.getElementById('catalog-cols-select');
     if (colsSelect) {
@@ -711,13 +817,42 @@
       });
     }
 
-    // Card + Want / + Offer actions (wired for Part 3)
+    // Card + Want / + Offer actions (and Icon View tap-to-open modal)
     const grid = document.getElementById('catalog-grid');
     if (grid) {
       grid.addEventListener('click', function (e) {
         const btn = e.target.closest('button[data-action]');
-        if (!btn) return;
-        handleQuickTradeAction(btn.getAttribute('data-action'), btn.getAttribute('data-key'));
+        if (btn) {
+          handleQuickTradeAction(btn.getAttribute('data-action'), btn.getAttribute('data-key'));
+          return;
+        }
+        if (state.iconView) {
+          const card = e.target.closest('.poke-card[data-key]');
+          if (card) {
+            openQuickTileModal(card.getAttribute('data-key'));
+          }
+        }
+      });
+    }
+
+    const quickClose = document.getElementById('quick-tile-close');
+    if (quickClose) quickClose.addEventListener('click', closeQuickTileModal);
+    const quickBackdrop = document.getElementById('quick-tile-modal');
+    if (quickBackdrop) {
+      quickBackdrop.addEventListener('click', function (e) {
+        if (e.target === quickBackdrop) closeQuickTileModal();
+      });
+    }
+    const quickWant = document.getElementById('quick-tile-want');
+    if (quickWant) {
+      quickWant.addEventListener('click', function () {
+        if (state.quickTileKey) handleQuickTradeAction('want', state.quickTileKey);
+      });
+    }
+    const quickOffer = document.getElementById('quick-tile-offer');
+    if (quickOffer) {
+      quickOffer.addEventListener('click', function () {
+        if (state.quickTileKey) handleQuickTradeAction('offer', state.quickTileKey);
       });
     }
 
@@ -793,10 +928,13 @@
     try {
       const savedCols = global.localStorage.getItem(COLS_STORAGE_KEY);
       if (savedCols) state.cols = savedCols;
+      const savedIcon = global.localStorage.getItem(ICON_VIEW_STORAGE_KEY);
+      if (savedIcon === '1') state.iconView = true;
     } catch (e) {
       // Ignore
     }
     applyCatalogViewCols(state.cols);
+    applyIconView(state.iconView);
     renderFilterChips();
     renderLeaderboardFilterChips();
     renderCatalog();
